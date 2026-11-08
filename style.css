@@ -391,6 +391,40 @@ body[data-mode="warp"] #minimap { display: block; }
 .tag.steep { color: var(--bad); }
 .tag.fair { color: var(--dim); }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.shipyard-heading { margin: 22px 0 4px; font: 500 20px var(--serif); }
+.ship-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ship-card.current { border-left: 2px solid var(--teal); padding-left: 8px; }
+.ship-glyph {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.ship-glyph svg { width: 64px; height: 64px; }
+.ship-details { min-width: 0; }
+.ship-details h3 { margin: 0 0 4px; font: 500 17px var(--serif); }
+.ship-details h3 span { color: var(--teal); font: 12px var(--sans); }
+.ship-details p { margin: 4px 0; line-height: 1.35; }
+.ship-details button {
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 244, 220, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 177, 90, 0.12);
+  color: var(--ink);
+  font: 14px var(--sans);
+}
+.ship-card.current button { color: var(--teal); }
 .job {
   padding: 10px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);

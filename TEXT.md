@@ -17,6 +17,7 @@ Words in {braces} are filled in when the game shows them.
 9. Debris
 10. Factions and enemies
 11. Star systems
+12. Shipyard
 
 ---
 
@@ -125,6 +126,19 @@ Default pilot name: Captain
 - backShip: Back to ship
 - deathKicker: incident
 - deathTitle: {ship} has become a statistic.
+- deathBody: {faction} will deny everything. Your cargo is still in the argument. A little armor is loaned back, and ten percent of your credits files the paperwork.
+- appeal: File an appeal
+
+- chartKicker: {customs} chart
+- alreadyHere: You are already bothering this system.
+- route: Route: {path}
+- beaconCost: Next beacon costs {cost} fuel. You have {have}.
+- plotted: Course plotted. Follow the amber arrow.
+- plot: Plot course
+- backDock: Back to dock
+- backShip: Back to ship
+- deathKicker: incident
+- deathTitle: {ship} has become a statistic.
 - deathBody: The {faction} will deny everything. Your cargo is still in the argument. A little armor is loaned back, and ten percent of your credits files the paperwork.
 - appeal: File an appeal
 
@@ -151,6 +165,12 @@ Default pilot name: Captain
 - tankFull: Tank is already smug.
 - noShip: No ship.
 - armorFull: Armor is already smug.
+- shipBought: Now flying the {name}. Paid {cost} cr after a {tradeIn} cr trade-in.
+- shipRefunded: Now flying the {name}. Received {amount} cr after a {tradeIn} cr trade-in.
+- shipUnknown: That hull is not available.
+- shipNotDocked: Ship exchanges are only available while docked.
+- shipCurrent: You are already flying that hull.
+- shipHold: Sell cargo or finish contracts before changing to that smaller hold.
 
 ---
 
@@ -218,6 +238,18 @@ Combat lines:
 ---
 
 ## 11. Star systems
+
+## 12. Shipyard
+
+Seven original, procedurally drawn hulls are available at the dockside yard. Each has distinct handling, cargo and fuel capacity, defenses, weapon damage, firing cadence, and hardpoints. A purchase trades in the current hull for 55% of its list price and is blocked if cargo or active delivery contracts will not fit.
+
+- Probably: Scout courier. A nimble starter hull with a sharp brake and room for a small trading run.
+- Kite: Swift courier. Fast acceleration and tight handling trade armor for speed.
+- Mule: Armed freighter. A steady hauler with a much larger hold and enough plating for rough lanes.
+- Peregrine: Interceptor. A quick two-mount fighter built to line up repeated shots.
+- Farpoint: Explorer. Long-range fuel tanks and a roomy hold make distant routes practical.
+- Bulwark: Gunship. Heavy shields and paired guns favor staying in a fight over winning a race.
+- Behemoth: Heavy cruiser. A slow, tough hull with the largest cargo bay and deep defensive reserves.
 
 ### Beta Primo (short name: Beta)
 

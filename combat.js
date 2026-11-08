@@ -25,24 +25,29 @@ function swept(bolt, target) {
 
 export function tryFire(game, owner, friendly) {
   if (!owner.alive || owner.cool > 0) return false;
-  owner.cool = friendly ? 0.22 : (owner.solo ? 0.7 : 0.92);
+  const weapon = friendly ? owner.spec : null;
+  owner.cool = friendly ? weapon.weaponCooldown : (owner.solo ? 0.7 : 0.92);
   if (friendly) sfx("laser");
   const fx = Math.sin(owner.angle);
   const fy = -Math.cos(owner.angle);
-  const speed = friendly ? 640 : 450;
+  const speed = friendly ? weapon.weaponSpeed : 450;
   const nose = owner.radius + 6;
-  const x = owner.x + fx * nose;
-  const y = owner.y + fy * nose;
-  game.bolts.push({
-    x, y, px: x, py: y,
-    vx: fx * speed + owner.vx * 0.2,
-    vy: fy * speed + owner.vy * 0.2,
-    life: friendly ? 0.7 : 0.85,
-    dmg: friendly ? 22 : (owner.solo ? 11 : 8),
-    friendly,
-    r: 3.5,
-    color: friendly ? "#ff69b4" : "#ff5555"
-  });
+  const hardpoints = friendly ? weapon.hardpoints : 1;
+  for (let i = 0; i < hardpoints; i++) {
+    const offset = (i - (hardpoints - 1) / 2) * 8;
+    const x = owner.x + fx * nose + Math.cos(owner.angle) * offset;
+    const y = owner.y + fy * nose + Math.sin(owner.angle) * offset;
+    game.bolts.push({
+      x, y, px: x, py: y,
+      vx: fx * speed + owner.vx * 0.2,
+      vy: fy * speed + owner.vy * 0.2,
+      life: friendly ? 0.7 : 0.85,
+      dmg: friendly ? weapon.weaponDamage : (owner.solo ? 11 : 8),
+      friendly,
+      r: 3.5,
+      color: friendly ? "#ff69b4" : "#ff5555"
+    });
+  }
   return true;
 }
 

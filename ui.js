@@ -9,6 +9,9 @@ import { readSave, eraseSave, persist } from "./save.js";
 import { say } from "./state.js";
 import { setMuted, sfx } from "./audio.js";
 import { JUMP_FUEL, FUEL_PRICE, REPAIR_PRICE, esc } from "./util.js";
+import { SHIPS, shipById, shipTradeInValue } from "./data/ships.js";
+import { purchaseShip } from "./shipyard.js";
+import { shipSvg } from "./ship-art.js";
 
 const overlay = () => document.getElementById("overlay");
 
@@ -198,7 +201,10 @@ function yardHtml(game) {
   const armorRoom = game.player.armorMax - game.player.armor;
   const armorGet = Math.min(armorRoom, Math.floor(game.credits / REPAIR_PRICE));
   const kind = game.bodies.find((b) => b.id === game.dockId)?.kind;
-  return `<p>${esc(fill(copy.screens.yardIntro, { ship: game.shipName || copy.ship.name }))}</p>
+  return `<p>${esc(fill(copy.screens.yardIntro, {
+    ship: game.shipName || copy.ship.name,
+    hull: copy.shipyard.ships[shipById(game.shipId).id].name,
+  }))}</p>
     <p class="meta">${esc(fill(copy.screens.yardFuel, {
       have: Math.ceil(game.fuel),
       max: game.fuelMax,
@@ -217,7 +223,64 @@ function yardHtml(game) {
       <button type="button" data-act="repair" data-n="${armorGet}" ${armorGet > 0 ? "" : "disabled"}>${esc(fill(copy.screens.repair, { cost: armorGet * REPAIR_PRICE }))}</button>
       <button type="button" data-act="repair" data-n="10" ${armorRoom > 0 ? "" : "disabled"}>${esc(copy.screens.addArmor)}</button>
     </div>
-    <p class="dim">${esc(kind === "planet" ? copy.screens.yardPlanet : copy.screens.yardStation)}</p>`;
+    <p class="dim">${esc(kind === "planet" ? copy.screens.yardPlanet : copy.screens.yardStation)}</p>
+    ${shipyardHtml(game)}`;
+}
+
+function shipyardHtml(game) {
+  const current = shipById(game.shipId);
+  const tradeIn = shipTradeInValue(current.id);
+  const used = cargoUsed(game);
+  const cards = SHIPS.map((ship) => {
+    const text = copy.shipyard.ships[ship.id];
+    const isCurrent = ship.id === current.id;
+    const cargoBlocked = used > ship.holdMax;
+    const cost = ship.price - tradeIn;
+    const affordable = cost <= 0 || game.credits >= cost;
+    const action = isCurrent
+      ? copy.shipyard.current
+      : cost >= 0
+        ? fill(copy.shipyard.buy, { cost })
+        : fill(copy.shipyard.receive, { amount: -cost });
+    return `<article class="ship-card${isCurrent ? " current" : ""}">
+      <div class="ship-glyph">${shipSvg(ship.id)}</div>
+      <div class="ship-details">
+        <h3>${esc(text.name)} <span>${esc(text.role)}</span></h3>
+        <p>${esc(text.description)}</p>
+        <p class="meta">${esc(fill(copy.shipyard.handling, {
+          accel: ship.accel,
+          turn: ship.turnRate.toFixed(1),
+          speed: ship.maxSpeed,
+          brake: ship.brake,
+        }))}</p>
+        <p class="meta">${esc(fill(copy.shipyard.capacity, {
+          hold: ship.holdMax,
+          fuel: ship.fuelMax,
+          shield: ship.shieldMax,
+          armor: ship.armorMax,
+        }))}</p>
+        <p class="meta">${esc(fill(copy.shipyard.weapons, {
+          mounts: ship.hardpoints,
+          damage: ship.weaponDamage,
+          cooldown: ship.weaponCooldown.toFixed(2),
+        }))}</p>
+        <p class="meta">${esc(fill(copy.shipyard.listPrice, {
+          price: ship.price,
+          tradeIn,
+        }))}</p>
+        <button type="button" data-act="buy-ship" data-ship="${ship.id}"
+          ${isCurrent || cargoBlocked || !affordable ? "disabled" : ""}>${esc(action)}</button>
+        ${cargoBlocked ? `<p class="dim">${esc(fill(copy.shipyard.holdBlocked, { used, hold: ship.holdMax }))}</p>` : ""}
+        ${!isCurrent && !affordable ? `<p class="dim">${esc(copy.messages.noCredits)}</p>` : ""}
+      </div>
+    </article>`;
+  }).join("");
+  return `<h3 class="shipyard-heading">${esc(copy.shipyard.heading)}</h3>
+    <p class="meta">${esc(fill(copy.shipyard.tradeInIntro, {
+      name: copy.shipyard.ships[current.id].name,
+      value: tradeIn,
+    }))}</p>
+    ${cards}`;
 }
 
 function dockHtml(game) {
@@ -380,6 +443,27 @@ function handle(game, el) {
   } else if (act === "repair") {
     const result = buyRepair(game, Number(el.dataset.n));
     afterTrade(game, result, (r) => fill(copy.messages.repaired, { n: r.n }));
+  } else if (act === "buy-ship") {
+    const result = purchaseShip(game, el.dataset.ship);
+    if (!result.ok) {
+      const messages = {
+        unknown: copy.messages.shipUnknown,
+        notDocked: copy.messages.shipNotDocked,
+        current: copy.messages.shipCurrent,
+        hold: copy.messages.shipHold,
+        credits: copy.messages.noCredits,
+      };
+      say(game, messages[result.reason] || copy.messages.shipUnknown);
+    } else {
+      const name = copy.shipyard.ships[result.ship.id].name;
+      const message = result.cost < 0
+        ? fill(copy.messages.shipRefunded, { name, amount: -result.cost, tradeIn: result.tradeIn })
+        : fill(copy.messages.shipBought, { name, cost: result.cost, tradeIn: result.tradeIn });
+      say(game, message);
+      sfx("coin");
+      persist(game);
+    }
+    game.uiRev++;
   } else if (act === "accept") {
     const result = acceptMission(game, game.dockId, Number(el.dataset.slot));
     if (!result.ok) say(game, result.reason);

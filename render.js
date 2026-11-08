@@ -6,6 +6,7 @@ import { system } from "./data/galaxy.js";
 import copy, { fill } from "./data/text.js";
 import { compassTarget } from "./missions.js";
 import { getAtlas, bodySprite, rockSprite, nebulaSprite, artImage } from "./sprites.js";
+import { drawShipHull } from "./ship-art.js";
 
 let starLayers = null;
 let vignette = null;
@@ -95,6 +96,37 @@ function drawShip(ctx, x, y, angle, opts) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
+  if (opts.kind === "player" && opts.shipId) {
+    if (opts.thrust > 0.12) {
+      const len = 8 + opts.thrust * 16 + Math.sin(opts.time * 42) * 3;
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(atlas, 128, 0, 64, 64, -16, 6, 32, 28 + len);
+      ctx.globalAlpha = opts.alpha ?? 1;
+      ctx.fillStyle = "#ffb15a";
+      ctx.beginPath();
+      ctx.moveTo(-3.5, 12);
+      ctx.lineTo(0, 12 + len);
+      ctx.lineTo(3.5, 12);
+      ctx.fill();
+    }
+    ctx.globalAlpha = opts.alpha ?? 1;
+    drawShipHull(ctx, opts.shipId);
+    if (opts.shield > 0.02) {
+      ctx.strokeStyle = `rgba(126,224,214,${0.3 + opts.shield * 0.55})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, (opts.radius || 15) + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * opts.shield);
+      ctx.stroke();
+    }
+    if (opts.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, opts.flash * 4)})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, opts.radius || 15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
   const art = artImage(opts.kind === "pirate" ? "pirate" : "player");
   if (art) {
     if (opts.thrust > 0.12) {
@@ -432,6 +464,8 @@ export function draw(game, ctx, dt) {
     if (player.invuln > 0) alpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(game.time * 28));
     drawShip(ctx, player.x - cam.x, player.y - cam.y, player.angle, {
       kind: "player",
+      shipId: player.shipId,
+      radius: player.radius,
       thrust: player.thrusting || 0,
       shield: player.shield / player.shieldMax,
       flash: player.flash,
@@ -457,7 +491,8 @@ export function draw(game, ctx, dt) {
       const y = dock.y + Math.sin(a) * 64;
       const ang = Math.atan2(-Math.sin(a), -Math.cos(a));
       drawShip(ctx, x - cam.x, y - cam.y, ang, {
-        kind: "player", thrust: 0.85, shield: 0.8, flash: 0, time: game.time, alpha: 1,
+        kind: "player", shipId: game.shipId, radius: 15,
+        thrust: 0.85, shield: 0.8, flash: 0, time: game.time, alpha: 1,
       });
     }
   }

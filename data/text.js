@@ -99,7 +99,7 @@ const text = {
     bountyProgress: "{have}/{need} in {system}",
     errandProgress: "{have}/{count} {good} → {dest}",
     deliveryProgress: "{hold} hold → {dest}",
-    yardIntro: "{ship} has one sincere engine and several decorative ones. The Apology Beam says excuse me at a frequency that stings.",
+    yardIntro: "{ship} ({hull}) is docked. Fuel and repairs are ready; choose a different hull below when you can afford it.",
     yardFuel: "Fuel {have}/{max} · {price} cr each. Fuel is for leaving, not for flying.",
     fillFuel: "Fill · {cost} cr",
     addFuel: "+10 fuel",
@@ -122,11 +122,26 @@ const text = {
     appeal: "File an appeal",
   },
 
-  debris: {
-    scrap: "Jagged Scrap",
-    asteroid: "Mineral Chunk",
-    salvage: "Drift Cargo",
-    harvested: "Harvested {n} {item}.",
+  shipyard: {
+    heading: "Available hulls",
+    tradeInIntro: "{name} trade-in value: {value} cr (55% of its list price).",
+    current: "Current hull",
+    buy: "Buy · {cost} cr after trade-in",
+    receive: "Trade · receive {amount} cr",
+    listPrice: "List {price} cr · your trade-in {tradeIn} cr",
+    handling: "Thrust {accel} · turn {turn} · top speed {speed} · brake {brake}",
+    capacity: "Hold {hold} · fuel {fuel} · shields {shield} · armor {armor}",
+    weapons: "{mounts} weapon mounts · {damage} damage per shot · {cooldown}s refire",
+    holdBlocked: "Your {used} cargo/contract space will not fit in a {hold}-unit hold.",
+    ships: {
+      probably: { name: "Probably", role: "Scout courier", description: "A nimble starter hull with a sharp brake and room for a small trading run." },
+      kite: { name: "Kite", role: "Swift courier", description: "Fast acceleration and tight handling trade armor for speed." },
+      mule: { name: "Mule", role: "Armed freighter", description: "A steady hauler with a much larger hold and enough plating for rough lanes." },
+      peregrine: { name: "Peregrine", role: "Interceptor", description: "A quick two-mount fighter built to line up repeated shots." },
+      farpoint: { name: "Farpoint", role: "Explorer", description: "Long-range fuel tanks and a roomy hold make distant routes practical." },
+      bulwark: { name: "Bulwark", role: "Gunship", description: "Heavy shields and paired guns favor staying in a fight over winning a race." },
+      behemoth: { name: "Behemoth", role: "Heavy cruiser", description: "A slow, tough hull with the largest cargo bay and deep defensive reserves." },
+    },
   },
 
   // Short lines said after an action. The flight HUD does not print this log.
@@ -138,6 +153,12 @@ const text = {
     sold: "Sold {n} {name} for {gain} cr.",
     fueled: "Took on {n} fuel.",
     repaired: "Patched {n} armor.",
+    shipBought: "Now flying the {name}. Paid {cost} cr after a {tradeIn} cr trade-in.",
+    shipRefunded: "Now flying the {name}. Received {amount} cr after a {tradeIn} cr trade-in.",
+    shipUnknown: "That hull is not available.",
+    shipNotDocked: "Ship exchanges are only available while docked.",
+    shipCurrent: "You are already flying that hull.",
+    shipHold: "Sell cargo or finish contracts before changing to that smaller hold.",
     course: "Course plotted toward {name}.",
     bountyCount: "{have} of {need}",
     noteGone: "That note blew away.",
@@ -150,6 +171,13 @@ const text = {
     tankFull: "Tank is already smug.",
     noShip: "No ship.",
     armorFull: "Armor is already smug.",
+  },
+
+  debris: {
+    scrap: "Jagged Scrap",
+    asteroid: "Mineral Chunk",
+    salvage: "Drift Cargo",
+    harvested: "Harvested {n} {item}.",
   },
 
   // Contract wording. Every dock posts one of each kind.

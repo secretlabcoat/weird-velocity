@@ -1,6 +1,7 @@
 // localStorage voyage. One key, one version, plain JSON.
 
 import { bodyById, launchPose } from "./data/galaxy.js";
+import { STARTING_SHIP_ID } from "./data/ships.js";
 
 const KEY = "weird-velocity-v1";
 
@@ -20,6 +21,7 @@ export function snapshot(game) {
   return {
     version: 1,
     shipName: game.shipName || "",
+    shipId: game.shipId || STARTING_SHIP_ID,
     pilotName: game.pilotName || "",
     credits: game.credits,
     cargo: game.cargo,

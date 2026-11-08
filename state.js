@@ -1,15 +1,18 @@
 // Live game object. Mutated in place so modules share one voyage.
 
-import { FUEL_MAX, HOLD_MAX } from "./util.js";
+import { STARTING_SHIP_ID, shipById } from "./data/ships.js";
 
-export function createPlayer(x, y, angle) {
+export function createPlayer(x, y, angle, shipId = STARTING_SHIP_ID) {
+  const ship = shipById(shipId);
   return {
     x, y, vx: 0, vy: 0, angle,
-    radius: 15,
-    shield: 84,
-    shieldMax: 84,
-    armor: 72,
-    armorMax: 72,
+    shipId: ship.id,
+    spec: ship,
+    radius: ship.radius,
+    shield: ship.shieldMax,
+    shieldMax: ship.shieldMax,
+    armor: ship.armorMax,
+    armorMax: ship.armorMax,
     cool: 0,
     hurt: 0,
     flash: 0,
@@ -20,10 +23,12 @@ export function createPlayer(x, y, angle) {
 }
 
 export function createGame() {
+  const ship = shipById(STARTING_SHIP_ID);
   return {
     mode: "title",
     naming: false,
     shipName: "",
+    shipId: ship.id,
     pilotName: "",
     time: 0,
     uiRev: 0,
@@ -36,9 +41,9 @@ export function createGame() {
     lastDockId: "pickle",
     credits: 680,
     cargo: {},
-    fuel: FUEL_MAX,
-    fuelMax: FUEL_MAX,
-    holdMax: HOLD_MAX,
+    fuel: ship.fuelMax,
+    fuelMax: ship.fuelMax,
+    holdMax: ship.holdMax,
     salt: 4,
     serial: 1,
     missions: [],

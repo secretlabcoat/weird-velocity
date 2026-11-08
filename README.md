@@ -28,6 +28,12 @@ Add it to the iPhone home screen from Safari's share sheet. The page is set up a
 
 The chart is not a teleporter. Beacons are.
 
+## Ships
+
+Seven original, procedurally drawn hulls are available at the dockside yard. Each has distinct handling, cargo and fuel capacity, defenses, weapon damage, firing cadence, and hardpoints; buying a hull trades in the current one for 55% of its list price. Hull selection persists in the local save. `data/ships.js` defines the roster, `ship-art.js` draws the hulls and yard previews, and `shipyard.js` handles purchases.
+
+Run focused ship-roster checks with `node ships.test.mjs`; the existing dev-bot edit check is `node devbot-edit.test.mjs`.
+
 ## Dev bot
 
 Open the game with `?dev=1`. A panel at the bottom can edit one source file: it sends the file and your instruction to an OpenAI-compatible `/chat/completions` endpoint, then commits the returned file to `secretlabcoat/weird-velocity` on `main` with the GitHub contents API.

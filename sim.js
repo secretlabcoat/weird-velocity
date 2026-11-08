@@ -2,8 +2,9 @@
 
 import { WORLD, JUMP_FUEL, hash, rng, clamp, reduceMotion } from "./util.js";
 import { system, bodyById, launchPose, PIRATE_NAMES, SOLO_NAMES, BARKS } from "./data/galaxy.js";
+import { STARTING_SHIP_ID, shipById } from "./data/ships.js";
 import { createPlayer, createGame, say } from "./state.js";
-import { PLAYER_SPEC, PIRATE_SPEC, SOLO_SPEC, integrate, stickPilot, steerToward } from "./physics.js";
+import { PIRATE_SPEC, SOLO_SPEC, integrate, stickPilot, steerToward } from "./physics.js";
 import { tryFire, updateBolts, ramPlayer } from "./combat.js";
 import { refreshBoards, onDock } from "./missions.js";
 import { burst, floater, pushParticle, updateFx } from "./fx.js";
@@ -304,7 +305,7 @@ export function openDock(game, id) {
 export function launch(game) {
   const found = bodyById(game.dockId || game.lastDockId) || bodyById("pickle");
   const pose = launchPose(found.body);
-  if (!game.player) game.player = createPlayer(pose.x, pose.y, pose.angle);
+  if (!game.player) game.player = createPlayer(pose.x, pose.y, pose.angle, game.shipId);
   if (game.systemId !== found.system.id) {
     game.systemId = found.system.id;
     game.mode = "flight";
@@ -417,6 +418,11 @@ export function startNew(game, names = {}) {
   const mute = game.mute;
   Object.assign(game, createGame());
   game.shipName = names.shipName || copy.ship.name;
+  game.shipId = shipById(names.shipId || STARTING_SHIP_ID).id;
+  const ship = shipById(game.shipId);
+  game.holdMax = ship.holdMax;
+  game.fuelMax = ship.fuelMax;
+  game.fuel = ship.fuelMax;
   game.pilotName = names.pilotName || copy.pilot.name;
   game.view = view;
   game.mute = mute;
@@ -428,7 +434,7 @@ export function startNew(game, names = {}) {
   game.systemId = "brine";
   game.mode = "flight";
   const pose = launchPose(bodyById("pickle").body);
-  game.player = createPlayer(pose.x, pose.y, pose.angle);
+  game.player = createPlayer(pose.x, pose.y, pose.angle, game.shipId);
   game.player.invuln = 2.4;
   populate(game);
   refreshBoards(game);
@@ -442,10 +448,14 @@ export function startNew(game, names = {}) {
 export function restore(game, data) {
   const view = game.view;
   game.shipName = data.shipName || copy.ship.name;
+  game.shipId = shipById(data.shipId || STARTING_SHIP_ID).id;
+  const hull = shipById(game.shipId);
+  game.holdMax = hull.holdMax;
+  game.fuelMax = hull.fuelMax;
   game.pilotName = data.pilotName || copy.pilot.name;
   game.credits = data.credits | 0;
   game.cargo = { ...(data.cargo || {}) };
-  game.fuel = clamp(data.fuel ?? 100, 0, game.fuelMax);
+  game.fuel = clamp(data.fuel ?? game.fuelMax, 0, game.fuelMax);
   game.salt = data.salt || 4;
   game.serial = data.serial || 1;
   game.missions = JSON.parse(JSON.stringify(data.missions || []));
@@ -462,11 +472,11 @@ export function restore(game, data) {
   };
   game.marketTrips = data.marketTrips || 0;
   game.systemId = system(data.systemId) ? data.systemId : "brine";
-  game.player = createPlayer(data.x || 2000, data.y || 2200, data.angle || Math.PI);
+  game.player = createPlayer(data.x || 2000, data.y || 2200, data.angle || Math.PI, game.shipId);
   game.player.vx = data.vx || 0;
   game.player.vy = data.vy || 0;
-  game.player.shield = clamp(data.shield ?? 84, 0, game.player.shieldMax);
-  game.player.armor = clamp(data.armor ?? 72, 8, game.player.armorMax);
+  game.player.shield = clamp(data.shield ?? game.player.shieldMax, 0, game.player.shieldMax);
+  game.player.armor = clamp(data.armor ?? game.player.armorMax, 8, game.player.armorMax);
   game.player.invuln = 1.5;
   game.mode = data.mode === "dock" && bodyById(game.dockId) ? "dock" : "flight";
   game.view = view;
@@ -547,7 +557,7 @@ export function step(game, input, dt) {
     turn = stick.turn;
   }
   player.thrusting = thrust;
-  integrate(player, PLAYER_SPEC, thrust, turn, input.brake, dt);
+  integrate(player, player.spec, thrust, turn, input.brake, dt);
   clampWorld(player);
   for (const body of game.bodies) solidBump(player, body);
   for (const rock of game.rocks) {
